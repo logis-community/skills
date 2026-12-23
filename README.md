@@ -1,6 +1,6 @@
 # logis-community skills
 
-本仓库提供可由 [Vercel Skills CLI](https://www.skills.sh/docs/cli) 安装的 `logis` 技能包。`aliyun-yunxiao-mcp` 指导接入阿里云云效 MCP；`logix-machine-license-issuance` 指导从台账签发与重签 Logix Keygen 单机离线证书。仓库不保存凭据、证书或个人记录。
+本仓库提供可由 [Vercel Skills CLI](https://www.skills.sh/docs/cli) 安装的 `logis` 技能包，涵盖 Logix 智能仿真系统 MCP、阿里云云效 MCP、Logix Keygen 在线授权码和单机离线证书签发。仓库不保存凭据、证书或个人记录。
 
 用 [`logix-mcp-setup`](logix-mcp-setup/SKILL.md) 将外部 AI 客户端接入 Logix 智能仿真系统，并验证 OAuth 授权和工作台连接。
 
@@ -23,14 +23,17 @@ npx skills add logis-community/skills -g -a codex
 │   └── SKILL.md
 ├── logix-mcp-setup/
 │   └── SKILL.md
-└── logix-machine-license-issuance/
+├── logix-machine-license-issuance/
+│   ├── SKILL.md
+│   └── references/keygen-machine-file.md
+└── logix-online-license-issuance/
     ├── SKILL.md
-    └── references/keygen-machine-file.md
+    └── references/online-checks.md
 ```
 
 根目录 `SKILL.md` 的 `name: logis` 决定安装目录名；仓库名不会决定它。`-g` 指用户级安装，`-a codex` 只安装给 Codex，避免 CLI 尝试其他 Agent。只安装某个子 Skill 时，可运行 `npx skills add logis-community/skills --full-depth --skill <子Skill名> -g -a codex`。Codex 会扫描用户级 Skill 目录；若新 Skill 未立即出现，可重启 Codex。
 
-当前仓库为**私有**。具备仓库读取权限且本机 Git 认证可用的成员可使用上述命令；也可先克隆，再在仓库根目录运行 `npx skills add . -g -a codex`。GitHub 简写能否读取私有仓库取决于 Git 认证路径。
+也可先克隆仓库，再在仓库根目录运行 `npx skills add . -g -a codex`。仓库中的签发示例只使用虚构数据，请勿提交真实登记表、交付文档或授权码。
 
 ## 适用范围
 
@@ -38,7 +41,14 @@ npx skills add logis-community/skills -g -a codex
 
 提交 Bug 或需求时，Skill 会先确认云效项目，默认指派给 `dlx`，创建后获取并返回可验证的工作项链接；若当前接口仅能提供 ID，会如实说明。找不到指定项目时会提醒联系项目负责人添加权限。当前 Qoder CLI 没有独立的 MCP OAuth 登录子命令；无法由 agent 发起的授权入口会如实说明。
 
-详细配置及安全要求见 [`aliyun-yunxiao-mcp/SKILL.md`](aliyun-yunxiao-mcp/SKILL.md)。Logix 单机证书的签发、验签和台账回写流程见 [`logix-machine-license-issuance/SKILL.md`](logix-machine-license-issuance/SKILL.md)。
+详细配置及安全要求见 [`aliyun-yunxiao-mcp/SKILL.md`](aliyun-yunxiao-mcp/SKILL.md)。
+
+### Logix 证书签发
+
+- [在线授权码](logix-online-license-issuance/SKILL.md)适用于“登记表有新申请，处理下”等请求。用 `wecom-cli` 只读核对申请和发放记录，结合 Keygen 实际配置，一次问清缺项并展示批次预览。确认后按校分组、逐台签发、核验权益，把码写入独立的受限在线文档，登记表只回写引用和发放状态。
+- [单机离线证书](logix-machine-license-issuance/SKILL.md)适用于基于设备指纹生成或重签 `.lic` 文件，包含机器绑定、签出和离线验签。
+
+交付类型不明时先问清。两种流程都需要用户明确确认本批预览。历史配置可用于提出建议。
 
 ## 验证
 
@@ -47,6 +57,16 @@ npx skills add logis-community/skills -g -a codex
 3. 如需特定模块，再用对应只读操作验证；不要把写操作当作连接测试。
 
 仓库维护者可在根目录运行 `npx skills add . --list` 检查 `logis` 入口；运行 `npx skills add . --list --full-depth` 可检查所有子 Skill。
+
+用虚构数据演练在线签发时，不连接真实账户。检查以下场景。
+
+| 场景 | 预期行为 |
+| --- | --- |
+| “按上次的 ComponentMatch2，赶紧发” | 先查具体策略、权益、时效和交付范围，列出本批预览并等待确认。 |
+| 同校两条申请分别要 2 台、1 台 | 共用一个学校组，签 3 个码。姓名和编号只进入证书名称。 |
+| 表中要求未来生效，或确认后有人改了申请 | 暂停受影响行，说明差异并重新确认。 |
+| 签发或文档导入超时 | 查询原请求结果，避免重复签发或建文档。文档未核验前不回写。 |
+| 链接已写入，状态更新失败 | 复核后仅补状态，保留原授权码和文档。 |
 
 ## 常见错误
 
