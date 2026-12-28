@@ -53,7 +53,7 @@
 ## 激活与签出
 
 1. 仅在已批准首次绑定时，按部署允许的认证方式调用 `POST /machines`。设置 `data.type=machines`、`relationships.license.data` 的类型及父证 ID。v1 的 `attributes.fingerprint` 用原指纹。v2 用完整登记行第二项的 `LGX-` 登记号，在同一请求的 `relationships.components.data` 数组逐项传入 `{"type":"components","attributes":{"name":"<类别>","fingerprint":"v2:<类别>:<摘要>"}}`。回读关联和全部组件。若发现设备已存在，先查明归属，不重复创建。
-2. 确认明文交付后调用 `POST /machines/{machine-id}/actions/check-out/`。例如已确认签出一份 24 小时的 v2 文件，且父证剩余时间充足，请求体如下。
+2. 仅在主流程第 3 步已确认有效期、完整权益、明文风险和交付范围，且第 4 步逐条复查通过后调用 `POST /machines/{machine-id}/actions/check-out/`。例如已确认签出一份 24 小时的 v2 文件，且父证剩余时间充足，请求体如下。
 
    ```json
    {
