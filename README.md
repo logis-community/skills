@@ -25,7 +25,9 @@ npx skills add logis-community/skills -g -a codex
 │   └── SKILL.md
 ├── logix-machine-license-issuance/
 │   ├── SKILL.md
-│   └── references/keygen-machine-file.md
+│   └── references/
+│       ├── keygen-machine-file.md
+│       └── rustfs-delivery.md
 └── logix-online-license-issuance/
     ├── SKILL.md
     └── references/online-checks.md
@@ -50,7 +52,9 @@ npx skills add logis-community/skills -g -a codex
 
 **离线文件含敏感信息。** Logix 4.1.4-21 的单机导入只支持 Ed25519 签名明文。持有人可读取完整在线授权码和设备信息。签出前应明确说明风险，并核实接收权限。要求文件加密时暂停，详见[格式和兼容性](logix-machine-license-issuance/references/keygen-machine-file.md)。
 
-交付类型不明时先问清。两种流程都需要用户明确确认本批预览。历史配置可用于提出建议。
+两种流程都必须展示本批对象、有效期、完整权益和操作范围，等待用户明确确认。历史配置只供建议。先分清每台一份与多台共用一份，后者不走单机签发。
+
+按校逐台签发时，先跳过原表「离线许可证」为数字 `1` 的行。复验后按学校和批次归档，逐行写入数字 `1` 并回读。随后询问是否用 AWS CLI [上传到 RustFS 并在原表逐证登记下载地址](logix-machine-license-issuance/references/rustfs-delivery.md)。
 
 ## 验证
 
@@ -74,6 +78,13 @@ npx skills add logis-community/skills -g -a codex
 | 登记只给了 v2 登记号，或签名快照遗漏了组件 | 新绑定要求完整登记行。签出时检查全部组件，即使已有两类匹配也不交付残缺快照。 |
 | 要求加密文件直接导入 4.1.4-21 | 说明不兼容并停止，禁止自动改发明文。 |
 | 签出超时，仅看到服务端签出时间变化 | 核对原请求及文件，不能认定已交付，不能重复建证。 |
+| 只确认有效期，或确认后权益变化 | 在线和离线都不签发受影响项，展示完整最新条款并等用户确认。 |
+| 多台设备要求共用一份文件 | 停止单机签出，区分多设备预绑定与逐台交付。 |
+| 旧文件尚未到期，要求先回收额度 | 保留对应额度至旧文件到期。 |
+| 原表为 `1` 但无链接，或预览确认后状态变为 `1` | 签出和写表均为 0 次。另行获准补链时复核已有证书和对象，不重签。 |
+| 同校三份仅两份通过复验，用户拒绝上传 | 批次目录以 `-2份` 结尾，仅两行写数字 `1`，无上传和链接写入。 |
+| 同意上传和登记，表已排序，一个远端对象内容冲突 | 根据稳定标识定位，冲突项停止，其他行只登记各自已验证的单证链接。 |
+| 链接已过期或回写超时 | 不撤销 `1`，核对目标和写入结果后按授权补链，不重签。 |
 
 ## 常见错误
 
