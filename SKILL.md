@@ -1,6 +1,6 @@
 ---
 name: logis
-description: Use when a user requests Logix 智能仿真系统 MCP 接入、云效 MCP 与工作项提交、Logix Keygen 在线证书或授权码、处理登记表中的新申请或未发放记录，或单机离线证书签发与重签。
+description: Use when a user requests Logix 智能仿真系统 MCP 接入、云效 MCP 与工作项提交、Logix Keygen 授权码查询或签发、学校试用申请、未发放记录、已有在线授权转离线、单机 .lic 签出与重签或文件加密核查。
 ---
 
 # Logis 技能包
@@ -9,8 +9,9 @@ description: Use when a user requests Logix 智能仿真系统 MCP 接入、云�
 
 - 将外部 AI 客户端接入 Logix 智能仿真系统 MCP，或排查其连接与授权：[`logix-mcp-setup/SKILL.md`](logix-mcp-setup/SKILL.md)。
 - 云效 MCP 接入、提交 Bug 或需求：[`aliyun-yunxiao-mcp/SKILL.md`](aliyun-yunxiao-mcp/SKILL.md)。
-- 处理 Logix 在线证书、授权码、按学校分组或登记表中的新申请，使用 [在线授权签发](logix-online-license-issuance/SKILL.md)。
-- 从发放台账签发或重签 Logix 单机离线机器证书（`.lic`），使用 [离线证书签发](logix-machine-license-issuance/SKILL.md)。
+- 新发在线码、按校分组、处理试用审批单或登记表中的新申请，使用 [在线授权签发](logix-online-license-issuance/SKILL.md)。
+- 已有在线授权转离线、签发或重签单机 `.lic`、检查文件是否加密，使用 [离线证书签发](logix-machine-license-issuance/SKILL.md)。从原证签出时不新发在线码。
+- 只问“授权码对应哪张证书”时，仅按离线技能的只读查验步骤核实归属。禁止回显原码、激活设备或签出文件。
 
 仅说“有新申请，处理下”时先只读核对登记表。按申请区分在线码和离线文件，无法判断时先问用户。两种流程都要在签发前展示本批预览并取得明确确认。Relay 站点文件另行处理。
 
