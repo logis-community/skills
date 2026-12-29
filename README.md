@@ -1,6 +1,6 @@
 # logis-community skills
 
-本仓库提供可由 [Vercel Skills CLI](https://www.skills.sh/docs/cli) 安装的 `logis` 技能包，涵盖 Logix 智能仿真系统 MCP、阿里云云效 MCP、Logix Keygen 在线授权码、单机离线证书签发和学校内网授权服务器交付。仓库不保存凭据、证书或个人记录。
+本仓库提供可由 [Vercel Skills CLI](https://www.skills.sh/docs/cli) 安装的 `logis` 技能包，涵盖 Logix 智能仿真系统 MCP、阿里云云效 MCP、Logix Keygen 在线授权码、单机离线证书签发和单位内网授权服务器交付。仓库不保存凭据、证书或个人记录。
 
 用 [`logix-mcp-setup`](logix-mcp-setup/SKILL.md) 将外部 AI 客户端接入 Logix 智能仿真系统，并验证 OAuth 授权和工作台连接。
 
@@ -33,7 +33,7 @@ npx skills add logis-community/skills -g -a codex
 │   └── references/online-checks.md
 └── logix-relay-license-issuance/
     ├── SKILL.md
-    └── references/school-handoff.md
+    └── references/deployment-guide.md
 ```
 
 根目录 `SKILL.md` 的 `name: logis` 决定安装目录名；仓库名不会决定它。`-g` 指用户级安装，`-a codex` 只安装给 Codex，避免 CLI 尝试其他 Agent。只安装某个子 Skill 时，可运行 `npx skills add logis-community/skills --full-depth --skill <子Skill名> -g -a codex`。Codex 会扫描用户级 Skill 目录；若新 Skill 未立即出现，可重启 Codex。
@@ -52,7 +52,7 @@ npx skills add logis-community/skills -g -a codex
 
 - [在线授权码](logix-online-license-issuance/SKILL.md)适用于“登记表有新申请，处理下”等请求。用 `wecom-cli` 只读核对申请和发放记录，结合 Keygen 实际配置，一次问清缺项并展示批次预览。确认后按校分组、逐台签发、核验权益，把码写入独立的受限在线文档，登记表只回写引用和发放状态。
 - [单机离线证书](logix-machine-license-issuance/SKILL.md)适用于从已有在线授权签出 `.lic` 或按设备登记信息新签、重签。支持核对 v2 组件绑定和旧版 v1 指纹。只查询授权码归属时不签出文件。
-- [学校内网授权服务器](logix-relay-license-issuance/SKILL.md)适用于“给学校生成 node-locked Relay 安装包”等请求。区分服务器绑定和客户端浮动席位，核对空池或带池交付、换机和续期，附[院校部署说明模板](logix-relay-license-issuance/references/school-handoff.md)。签发和制包使用已有 Keygen 和 Relay Manager 环境。
+- [单位内网授权服务器](logix-relay-license-issuance/SKILL.md)适用于公司、学校、事业单位等组织通过内网服务器分配 Logix 浮动席位的场景。区分服务器绑定和客户端浮动席位，核对空池或带池交付、换机和续期，附[内网部署说明模板](logix-relay-license-issuance/references/deployment-guide.md)。签发和制包使用已有 Keygen 和 Relay Manager 环境。
 
 **离线文件含敏感信息。** Logix 4.1.4-21 的单机导入只支持 Ed25519 签名明文。持有人可读取完整在线授权码和设备信息。签出前应明确说明风险，并核实接收权限。要求文件加密时暂停，详见[格式和兼容性](logix-machine-license-issuance/references/keygen-machine-file.md)。
 
@@ -85,8 +85,9 @@ npx skills add logis-community/skills -g -a codex
 | 只确认有效期，或确认后权益变化 | 在线和离线都不签发受影响项，展示完整最新条款并等用户确认。 |
 | 多台设备要求共用一份文件 | 停止单机签出，区分多设备预绑定与逐台交付。 |
 | 学校要 35 席内网授权，只给了 Logix 设备登记号 | 取得最终服务器 Relay 指纹，分开预览服务器绑定和 35 席授权池。 |
-| 同事催用另一学校的现成池，或只调高席位上限 | 停止制包，核对本校池、设备登记和实际可分配授权。 |
-| 空池包已生成，要发给学生 | 标明尚无可用席位，包仅限管理员。学生使用完整 HTTPS 地址，按需安装本校公有根证书。 |
+| 公司 IT 要为员工终端部署 24 席内网授权，已有企业 HTTPS 代理 | 按公司和授权池核对 24 席，使用代理完整地址和现有信任链，无需学校资料。 |
+| 同事催用其他单位的现成池，或只调高席位上限 | 停止制包，核对目标单位的授权池、设备登记和实际可分配授权。 |
+| 空池包已生成，要发给所有用户 | 标明尚无可用席位，包仅限管理员。客户端使用完整 HTTPS 地址，按需安装本单位公有根证书。 |
 | 服务器换机，旧包仍在有效期 | 新指纹重新绑定、签出和构建，迁移时防止两台服务器重复分配同一池。 |
 | 旧文件尚未到期，要求先回收额度 | 保留对应额度至旧文件到期。 |
 | 原表为 `1` 但无链接，或预览确认后状态变为 `1` | 签出和写表均为 0 次。另行获准补链时复核已有证书和对象，不重签。 |
