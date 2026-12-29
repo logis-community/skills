@@ -7,7 +7,7 @@ description: Use when a user requests Logix Keygen 在线证书、在线授权�
 
 **先只读核对，问清本批必要问题，展示预览并等用户明确确认。** 未确认时，业务写入为零，包括建组、签发、补权益、创建交付文档、分享和回写。即使说“照上次办”“有新申请，处理下”或催办，也只把历史偏好作为本次建议。已明确回答的事项直接带入预览。
 
-在线单机授权每台一个 license key，由客户端首次使用时激活设备。无需预收指纹或学生姓名，按下述方案不创建 User、不绑定 Owner、不预激活 machine、不 checkout。需要离线 `.lic` 时另走 `logix-machine-license-issuance`。
+在线单机授权每台一个 license key，由客户端首次使用时激活设备。无需预收指纹或学生姓名，按下述方案不创建 User、不绑定 Owner、不预激活 machine、不 checkout。桌面单机离线 `.lic` 使用 `logix-machine-license-issuance`。学校内网授权服务器和 Relay 浮动席位使用 `logix-relay-license-issuance`。
 
 先核对当前进度。即使赶时间，每次也只补未完成的步骤。
 
