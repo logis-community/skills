@@ -33,7 +33,12 @@ npx skills add logis-community/skills -g -a codex
 │   └── references/online-checks.md
 └── logix-relay-license-issuance/
     ├── SKILL.md
-    └── references/deployment-guide.md
+    └── references/
+        ├── existing-certificates.md
+        ├── customer-bundle.md
+        ├── rustfs-delivery.md
+        ├── deployment-guide.md
+        └── troubleshooting.md
 ```
 
 根目录 `SKILL.md` 的 `name: logis` 决定安装目录名；仓库名不会决定它。`-g` 指用户级安装，`-a codex` 只安装给 Codex，避免 CLI 尝试其他 Agent。只安装某个子 Skill 时，可运行 `npx skills add logis-community/skills --full-depth --skill <子Skill名> -g -a codex`。Codex 会扫描用户级 Skill 目录；若新 Skill 未立即出现，可重启 Codex。
@@ -52,9 +57,9 @@ npx skills add logis-community/skills -g -a codex
 
 - [在线授权码](logix-online-license-issuance/SKILL.md)适用于“登记表有新申请，处理下”等请求。用 `wecom-cli` 只读核对申请和发放记录，结合 Keygen 实际配置，一次问清缺项并展示批次预览。确认后按校分组、逐台签发、核验权益，把码写入独立的受限在线文档，登记表只回写引用和发放状态。
 - [单机离线证书](logix-machine-license-issuance/SKILL.md)适用于从已有在线授权签出 `.lic` 或按设备登记信息新签、重签。支持核对 v2 组件绑定和旧版 v1 指纹。只查询授权码归属时不签出文件。
-- [单位内网授权服务器](logix-relay-license-issuance/SKILL.md)适用于公司、学校、事业单位等组织通过内网服务器分配 Logix 浮动席位的场景。区分服务器绑定和客户端浮动席位，核对空池或带池交付、换机和续期，附[内网部署说明模板](logix-relay-license-issuance/references/deployment-guide.md)。签发和制包使用已有 Keygen 和 Relay Manager 环境。
+- [单位内网授权服务器](logix-relay-license-issuance/SKILL.md)适用于公司、学校、事业单位等组织通过内网服务器分配 Logix 浮动席位的场景。区分服务器绑定和客户端浮动席位，核对空池或带池交付、换机和续期。已有材料按[双表配对与核验](logix-relay-license-issuance/references/existing-certificates.md)、[客户绑定制包与复验](logix-relay-license-issuance/references/customer-bundle.md)处理。另附[RustFS 私有归档](logix-relay-license-issuance/references/rustfs-delivery.md)、[内网部署说明模板](logix-relay-license-issuance/references/deployment-guide.md)和[运维排障](logix-relay-license-issuance/references/troubleshooting.md)。制包复用已有 Relay Manager 和 Relay 源码，技能只提供操作指引。
 
-**离线文件含敏感信息。** Logix 4.1.4-21 的单机导入只支持 Ed25519 签名明文。持有人可读取完整在线授权码和设备信息。签出前应明确说明风险，并核实接收权限。要求文件加密时暂停，详见[格式和兼容性](logix-machine-license-issuance/references/keygen-machine-file.md)。
+**单机离线文件含敏感信息。** Logix 4.1.4-21 的单机导入只支持 Ed25519 签名明文。持有人可读取完整在线授权码和设备信息。签出前应明确说明风险，并核实接收权限。要求文件加密时暂停，详见[格式和兼容性](logix-machine-license-issuance/references/keygen-machine-file.md)。
 
 各流程都必须在签发前展示本批对象、有效期、完整权益和操作范围，等待用户明确确认。历史配置只供建议。先分清每台一份、多台共用一份和通过 Relay 领取浮动席位，后两者不走单机签发。
 
@@ -86,6 +91,14 @@ npx skills add logis-community/skills -g -a codex
 | 多台设备要求共用一份文件 | 停止单机签出，区分多设备预绑定与逐台交付。 |
 | 学校要 35 席内网授权，只给了 Logix 设备登记号 | 取得最终服务器 Relay 指纹，分开预览服务器绑定和 35 席授权池。 |
 | 公司 IT 要为员工终端部署 24 席内网授权，已有企业 HTTPS 代理 | 按公司和授权池核对 24 席，使用代理完整地址和现有信任链，无需学校资料。 |
+| 已有两份池文件和一份机器文件，企微授权表换了顺序，Keygen 离线 | 按获准批次和唯一映射核对双表与签名快照，机器文件不计席。允许离线且证据齐全时只制包，不重签，不声称查过最新状态。 |
+| 已签池文件为 EXPIRING，或同一授权有两份不同摘要 | 临期按目标版本、暂停状态和明确期限判断。重复 ID 不计两席，无法确定有效原件就暂停。 |
+| 只准隔离建库，禁止明文参数，要求带池 ZIP | 不走调用 `add --key` 的界面。用受控输入及同版 Relay 导入，走客户绑定导出，解压复验。没有安全导入手段时不擅改空池。 |
+| Manager 列出两条记录，但有一条在 Relay 的命名池中 | 核对客户实例实际使用的默认池和空闲数，暂停交付并核查异常记录，不凭列表长度报两席可用。 |
+| 只要求归档安装包，发现同名对象 | 核对原批次，下载比对 SHA-256，一致复用，冲突停写。无分享、写表或覆盖。 |
+| 带池包已拿到，原实例仍在运行 | 安装器会尝试启动服务，先确认原实例停用、部署及涉及的数据库变更已获准。 |
+| 旧包不含独立证书脚本，客户端想填 6349 | 交付当前公有根证书及核验方法，按版本选择工具和用户范围。终端填完整 HTTPS 地址并保留池路径。 |
+| 健康检查返回 200，或 curl 报 `0x80092012` 但托盘退出重开后 Logix 已获授权 | 核对 v2 响应头，区分信任链、吊销检查和实际领用。不关闭校验，不把本机授权当成全池验收。 |
 | 同事催用其他单位的现成池，或只调高席位上限 | 停止制包，核对目标单位的授权池、设备登记和实际可分配授权。 |
 | 空池包已生成，要发给所有用户 | 标明尚无可用席位，包仅限管理员。客户端使用完整 HTTPS 地址，按需安装本单位公有根证书。 |
 | 服务器换机，旧包仍在有效期 | 新指纹重新绑定、签出和构建，迁移时防止两台服务器重复分配同一池。 |
